@@ -1,5 +1,6 @@
 ﻿using AuthRoleMVC.Models;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Http;
 using System.Collections.Generic;
 using System.Linq;
 
@@ -7,7 +8,7 @@ namespace AuthRoleMVC.Controllers
 {
     public class AccountController : Controller
     {
-        // Simulate a user database
+        // Simulated user store
         private static List<User> users = new List<User>
         {
             new User { Username = "admin", Password = "admin123", Role = "Admin" },
@@ -15,34 +16,49 @@ namespace AuthRoleMVC.Controllers
             new User { Username = "user", Password = "user123", Role = "User" }
         };
 
-        // Login Page
         [HttpGet]
         public IActionResult Login()
         {
+            // If already logged in, go to dashboard
+            if (!string.IsNullOrEmpty(HttpContext.Session.GetString("Username")))
+                return RedirectToAction("Dashboard");
+
             return View();
         }
 
-        // Login POST
         [HttpPost]
         public IActionResult Login(string username, string password)
         {
             var user = users.FirstOrDefault(u => u.Username == username && u.Password == password);
             if (user != null)
             {
-                // Store role in TempData for demonstration
-                TempData["Role"] = user.Role;
-                TempData["Username"] = user.Username;
+                // Save to session
+                HttpContext.Session.SetString("Username", user.Username);
+                HttpContext.Session.SetString("Role", user.Role);
                 return RedirectToAction("Dashboard");
             }
+
             ViewBag.Message = "Invalid username or password";
             return View();
         }
 
         public IActionResult Dashboard()
         {
-            ViewBag.Username = TempData["Username"];
-            ViewBag.Role = TempData["Role"];
+            var username = HttpContext.Session.GetString("Username");
+            var role = HttpContext.Session.GetString("Role");
+
+            if (string.IsNullOrEmpty(username))
+                return RedirectToAction("Login");
+
+            ViewBag.Username = username;
+            ViewBag.Role = role;
             return View();
+        }
+
+        public IActionResult Logout()
+        {
+            HttpContext.Session.Clear();
+            return RedirectToAction("Login");
         }
     }
 }
