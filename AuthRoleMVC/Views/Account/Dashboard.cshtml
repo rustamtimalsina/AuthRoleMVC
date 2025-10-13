@@ -1,5 +1,23 @@
-﻿@*
-    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
-*@
-@{
+﻿@{
+    ViewData["Title"] = "Dashboard";
 }
+
+<h2>Welcome @ViewBag.Username!</h2>
+<p>Your Role: <strong>@ViewBag.Role</strong></p>
+
+@if (ViewBag.Role == "Admin")
+{
+    <p>You have Admin access. You can manage users.</p>
+}
+else if (ViewBag.Role == "Manager")
+{
+    <p>You have Manager access. You can view reports.</p>
+}
+else if (ViewBag.Role == "User")
+{
+    <p>You have User access. You can view your profile.</p>
+}
+<br />
+<form asp-action="Logout" asp-controller="Account" method="post">
+    <button type="submit">Logout</button>
+</form>
